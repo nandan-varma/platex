@@ -119,7 +119,6 @@ export async function runLocalPipeline(
 async function readPdf(path: string): Promise<Buffer | null> {
   try {
     return await readFile(path);
-    /* v8 ignore next 3 -- defensive: engine reports success but PDF missing; would require a custom fake engine that exits 0 without writing main.pdf */
   } catch {
     return null;
   }

@@ -3,13 +3,19 @@ import { join } from 'node:path';
 import type { BibEngine, RawPassLog } from '../types.js';
 import { spawnProcess } from './compiler.js';
 
-export async function runBibliography(opts: {
+interface RunBibliographyOptions {
   bibEngine: BibEngine;
   tmpDir: string;
   passNumber: number;
   timeout: number;
   signal?: AbortSignal | undefined;
-}): Promise<RawPassLog | null> {
+}
+
+export function runBibliography(
+  opts: RunBibliographyOptions & { bibEngine: Exclude<BibEngine, 'none'> },
+): Promise<RawPassLog>;
+export function runBibliography(opts: RunBibliographyOptions): Promise<RawPassLog | null>;
+export async function runBibliography(opts: RunBibliographyOptions): Promise<RawPassLog | null> {
   const { bibEngine, tmpDir, passNumber, timeout, signal } = opts;
 
   if (bibEngine === 'none') return null;

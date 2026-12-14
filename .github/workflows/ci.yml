@@ -45,7 +45,9 @@ jobs:
 
       - run: node scripts/download-tectonic.mjs
 
-      - run: npm test
+      # The 100% coverage thresholds in vitest.config.ts only apply when tests
+      # run under coverage; this step fails CI if any threshold is missed.
+      - run: npm run coverage
 
       - run: npm run build
 

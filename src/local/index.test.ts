@@ -133,6 +133,14 @@ describe('runLocalPipeline (real Tectonic compilation)', () => {
     expect(result.errors.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('returns a null PDF when an engine exits 0 without producing main.pdf', async () => {
+    const result = await runLocalPipeline('NO_PDF document', { engine: FAKE_LATEX as never });
+
+    expect(result.pdf).toBeNull();
+    expect(result.errors).toHaveLength(0);
+    expect(result.logs[0]?.exitCode).toBe(0);
+  });
+
   it('short-circuits the engine probe when engine is explicitly "tectonic"', async () => {
     const source = await readFixture('minimal.tex');
     const result = await runLocalPipeline(source, { engine: 'tectonic' });

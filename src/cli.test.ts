@@ -334,6 +334,73 @@ describe('runCli output & formatting (mocked service)', () => {
     expect(stderr.join('\n')).toContain('compile failed without a parsable error');
   });
 
+  it('prints structured error context unless --quiet suppresses it', async () => {
+    mockService({
+      pdf: null,
+      errors: [
+        {
+          type: 'error',
+          file: 'main.tex',
+          line: 3,
+          message: 'Undefined control sequence',
+          context: 'l.3 \\badcommand',
+          source: 'latex',
+        },
+      ],
+      warnings: [],
+      logs: [],
+    });
+
+    const verbose = makeIO(dir);
+    expect(await runCli(remoteArgs(['-o', 'x.pdf']), { ...verbose.io, ...stdinSrc })).toBe(1);
+    const verboseErr = verbose.stderr.join('\n');
+    expect(verboseErr).toContain('error main.tex:3: Undefined control sequence');
+    expect(verboseErr).toContain('    l.3 \\badcommand');
+    expect(verboseErr).toContain('✗ compile failed (1 error(s)');
+
+    const quiet = makeIO(dir);
+    expect(await runCli(remoteArgs(['-o', 'x.pdf', '--quiet']), { ...quiet.io, ...stdinSrc })).toBe(
+      1,
+    );
+    const quietErr = quiet.stderr.join('\n');
+    expect(quietErr).toContain('error main.tex:3: Undefined control sequence');
+    expect(quietErr).not.toContain('l.3 \\badcommand');
+    expect(quietErr).not.toContain('✗ compile failed');
+  });
+
+  it('--quiet writes the PDF without printing success progress', async () => {
+    mockService({
+      pdf: Buffer.from('%PDF-1.4').toString('base64'),
+      errors: [],
+      warnings: [],
+      logs: [],
+    });
+    const { io, stdout, stderr } = makeIO(dir);
+    expect(await runCli(remoteArgs(['-o', 'quiet.pdf', '--quiet']), { ...io, ...stdinSrc })).toBe(
+      0,
+    );
+    expect(stdout).toHaveLength(0);
+    expect(stderr).toHaveLength(0);
+    expect((await readFile(join(dir, 'quiet.pdf'))).toString()).toContain('%PDF-1.4');
+  });
+
+  it('--quiet suppresses watch-mode progress logs', async () => {
+    mockService({
+      pdf: Buffer.from('%PDF-1.4').toString('base64'),
+      errors: [],
+      warnings: [],
+      logs: [],
+    });
+    await writeFile(join(dir, 'doc.tex'), 'src');
+    const { io, stderr } = makeIO(dir);
+    const code = await runCli(
+      ['doc.tex', '-w', '--quiet', '-o', 'watch.pdf', '--service-url', 'http://localhost:9999'],
+      { ...io, signal: AbortSignal.abort() },
+    );
+    expect(code).toBe(0);
+    expect(stderr).toHaveLength(0);
+  });
+
   it('--json emits pdf:null for a failed compile and still exits 1', async () => {
     mockService({ pdf: null, errors: [], warnings: [], logs: [] });
     const { io, stdout } = makeIO(dir);

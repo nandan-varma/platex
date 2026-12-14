@@ -129,6 +129,26 @@ describe('callRemote', () => {
     );
   });
 
+  it('still reports the HTTP status when the error response body cannot be read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          ({
+            ok: false,
+            status: 503,
+            text: async () => {
+              throw new Error('stream closed');
+            },
+          }) as unknown as Response,
+      ),
+    );
+
+    await expect(callRemote('src', { serviceUrl: 'http://localhost:3001' })).rejects.toThrow(
+      /platex: service returned 503: $/,
+    );
+  });
+
   it('throws retryable error when the service returns 200 with non-JSON body', async () => {
     vi.stubGlobal(
       'fetch',

@@ -58,7 +58,6 @@ export async function resolveTectonicBinary(): Promise<string | null> {
     await chmod(stagingPath, 0o755);
     await rename(stagingPath, TMP_BINARY);
     return TMP_BINARY;
-    /* v8 ignore next 5 -- concurrent-copy race recovery; not deterministically reproducible in tests */
   } catch {
     await rm(stagingPath, { force: true });
     // Another concurrent call may have finished the rename first.
