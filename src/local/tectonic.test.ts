@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveTectonicBinary, TMP_BINARY } from './tectonic.js';
 import { clearCommandAvailabilityCache } from './utils.js';
 
@@ -61,6 +61,27 @@ describe('resolveTectonicBinary', () => {
 
     expect(first).toBe(TMP_BINARY);
     expect(second).toBe(TMP_BINARY);
+  });
+
+  it('returns null when staging the bundled binary fails and no /tmp binary exists', async () => {
+    process.env.PATH = '/usr/bin:/bin';
+    await rm(TMP_BINARY, { force: true });
+    const fixedNow = 1_900_000_000_000;
+    const dateNowSpy = vi.spyOn(Date, 'now').mockReturnValue(fixedNow);
+    const stagingPath = `${TMP_BINARY}.${process.pid}.${fixedNow}.tmp`;
+    // A read-only file at the staging path makes copyFile() fail with EACCES.
+    await writeFile(stagingPath, 'blocked', 'utf-8');
+    await chmod(stagingPath, 0o444);
+    try {
+      const resolved = await resolveTectonicBinary();
+
+      expect(resolved).toBeNull();
+      expect(existsSync(TMP_BINARY)).toBe(false);
+      expect(existsSync(stagingPath)).toBe(false);
+    } finally {
+      dateNowSpy.mockRestore();
+      await rm(stagingPath, { force: true });
+    }
   });
 
   it('never leaves a partially-written binary behind when concurrent cold calls race', async () => {

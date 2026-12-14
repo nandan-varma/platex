@@ -14,6 +14,7 @@
 //                              (message + line vary by pass) to exercise the
 //                              cross-pass "add genuinely new errors" branch
 //   SLEEP_<ms>       -> blocks synchronously for <ms> before doing anything else
+//   NO_PDF           -> exits 0 without writing main.pdf (missing output artifact)
 //
 // Tracks invocation count per tmpDir via a counter file, so multi-pass
 // behavior (needsRerun) can be exercised for real.
@@ -100,5 +101,7 @@ if (!source.includes('NO_LOG_FILE')) {
   process.stdout.write(log);
 }
 
-writeFileSync(join(cwd, 'main.pdf'), `%PDF-1.4 fake pass ${count}\n%%EOF`);
+if (!source.includes('NO_PDF')) {
+  writeFileSync(join(cwd, 'main.pdf'), `%PDF-1.4 fake pass ${count}\n%%EOF`);
+}
 process.exit(0);
