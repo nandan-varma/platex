@@ -2,11 +2,14 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
-// Static Astro + Starlight docs site. Vercel auto-detects Astro and serves
-// the `dist/` output — no adapter needed. When deploying, set the Vercel
-// project's Root Directory to `docs`. Update `site` to your production URL.
+import cloudflare from '@astrojs/cloudflare';
+
+// Static Astro + Starlight docs site, built as the `platex-docs` Cloudflare
+// Worker. Every page is prerendered; the Worker only serves static assets.
 export default defineConfig({
-  site: 'https://platex-docs.vercel.app',
+  site: 'https://platex.nandan.fyi',
+  session: false,
+
   integrations: [
     starlight({
       title: 'platex',
@@ -91,4 +94,9 @@ export default defineConfig({
       ],
     }),
   ],
+
+  // Prerender in Node at build time: the workerd prerender runtime pulls in
+  // satteri's browser build (missing optional wasm package) and expressive-code's
+  // postcss CJS `require("path")`.
+  adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
 });

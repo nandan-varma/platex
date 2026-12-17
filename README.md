@@ -53,7 +53,7 @@ See **[CLI](#cli)** below for watch mode, extra files, remote compilation, and J
 
 ## Documentation
 
-Full documentation — installation, the `compile()` API, and every Next.js rendering pattern (Server Components, Client Components, Server Actions, Route Handlers) — lives in [`docs/`](docs/), an Astro + Starlight site (all Markdown) ready to deploy to Vercel:
+Full documentation — installation, the `compile()` API, and every Next.js rendering pattern (Server Components, Client Components, Server Actions, Route Handlers) — lives at **[platex.nandan.fyi](https://platex.nandan.fyi)** (source in [`docs/`](docs/), an Astro + Starlight site, all Markdown, deployed to Cloudflare Workers):
 
 ```bash
 cd docs
