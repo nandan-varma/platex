@@ -14,11 +14,15 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
-    "@astrojs/starlight": "^0.42.6",
-    "astro": "^7.3.8",
-    "sharp": "^0.35.5"
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "cf": "^1.1.0"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }
