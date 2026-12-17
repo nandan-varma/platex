@@ -18,6 +18,7 @@ npm run dev      # http://localhost:4321
 | `npm run dev` | Start the dev server |
 | `npm run build` | Build the static site to `dist/` |
 | `npm run preview` | Preview the production build locally |
+| `npm run deploy` | Deploy the `platex-docs` Worker (`cf deploy`) |
 
 ## Editing content
 
@@ -57,14 +58,16 @@ The sidebar and site metadata live in `astro.config.mjs`. Add a page by
 dropping a new `.md`/`.mdx` file in and adding a `link` entry to the `sidebar`
 array. Keep pages that import Starlight components as `.mdx`.
 
-## Deploying to Vercel
+## Deploying to Cloudflare
 
-This is a static Astro site — Vercel auto-detects the framework, so no adapter
-or `vercel.json` is needed. Because the site lives in a subdirectory:
+The docs are a static Astro + Starlight site deployed as the `platex-docs`
+Cloudflare Worker at **https://platex.nandan.fyi**. Configuration lives in
+`cloudflare.config.ts`; `site` in `astro.config.mjs` matches the production
+domain for canonical links and sitemap generation.
 
-1. Import the repo into Vercel.
-2. Set the project **Root Directory** to `docs`.
-3. Vercel runs `npm run build` and serves `dist/`.
+Run from the `docs/` directory:
 
-Update the `site` value in `astro.config.mjs` to your production URL for correct
-canonical links and sitemap generation.
+```bash
+npm run build
+npm run deploy   # cf deploy
+```
